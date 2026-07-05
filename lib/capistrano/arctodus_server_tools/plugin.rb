@@ -17,14 +17,17 @@ class Capistrano::ArctodusServerTools::Plugin < Capistrano::Plugin
 
   def register_hooks
     before "bundler:install", "puma:check_ruby_bundler"
+    after "deploy:finishing", "deploy:restart"
+    after "deploy:finishing", "deploy:cron_setup"
     if Rake::Task.task_defined?('deploy:migrating')
+      before "deploy:migrating", "deploy:stop_delayed_job"
       before "deploy:migrating", "monit:stop_before_migration"
       before "deploy:log_revision", "monit:restart_after_migration"
     end
   end
 
   def define_tasks
-    %w(puma delayed_job monit fetch_server_db).each do |task|
+    %w(puma delayed_job monit fetch_server_db deploy_orchestration).each do |task|
       eval_rakefile File.expand_path("../tasks/#{task}.rake", __FILE__)
     end
   end

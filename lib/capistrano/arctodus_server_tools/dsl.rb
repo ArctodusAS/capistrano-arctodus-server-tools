@@ -40,6 +40,14 @@ module Capistrano::ArctodusServerTools::DSL
     find_gem_version(path: release_path, gem_name: "puma")
   end
 
+  def delayed_job_installed?
+    !find_gem_version(path: release_path, gem_name: "delayed_job").nil?
+  end
+
+  def delayed_cron_job_installed?
+    !find_gem_version(path: release_path, gem_name: "delayed_cron_job").nil?
+  end
+
   def puma_status
     capture("systemctl show -p ActiveState --value #{fetch :puma_service_name}")
   end
