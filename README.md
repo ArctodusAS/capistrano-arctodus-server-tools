@@ -14,6 +14,10 @@ require 'capistrano/arctodus_server_tools'
 install_plugin Capistrano::ArctodusServerTools::Plugin
 ```
 
+**Bootsnap cache pruning**
+
+Bootsnap keys its cache on absolute file paths, so every release leaves behind a dead set of entries for the app code. Each deploy deletes cache files older than `bootsnap_cache_max_age_days` (default 30) from `bootsnap_cache_path` (default `shared/tmp/cache/bootsnap`).
+
 **Development / contributing**
 
 Temporarily set a local path in the Gemfile
