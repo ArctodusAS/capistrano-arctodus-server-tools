@@ -4,13 +4,7 @@ task :fetch_server_db do
   on roles(:app) do
     color = SSHKit::Color.new($stdout)
 
-    warn "#{color.colorize(fetch(:remote_db), :blue)} will be copied from #{color.colorize(fetch(:stage), :red)} and written to #{color.colorize(fetch(:local_db), :blue)} locally. Keep #{color.colorize('GDPR', :red)} in mind."
-    info 'Press y to continue.'
-    confirm = STDIN.gets.strip
-    unless confirm == 'y'
-      warn 'Task aborted'
-      exit
-    end
+    confirm_server_data_copy("#{color.colorize(fetch(:remote_db), :blue)} will be copied from #{color.colorize(fetch(:stage), :red)} and written to #{color.colorize(fetch(:local_db), :blue)} locally.")
 
     local_dump_path = fetch(:local_db_dump_path)
     remote_dump_path = "/tmp/db_export_#{fetch :remote_db}_#{Time.now.to_i}.sql"

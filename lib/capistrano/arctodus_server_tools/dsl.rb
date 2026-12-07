@@ -83,6 +83,41 @@ module Capistrano::ArctodusServerTools::DSL
     @cached_gemfiles[path].match(/#{regex}/)&.captures&.first
   end
 
+  def confirm_server_data_copy(description)
+    color = SSHKit::Color.new($stdout)
+    warn "#{description} Keep #{color.colorize('GDPR', :red)} in mind."
+    info 'Press y to continue.'
+    return if STDIN.gets.strip == 'y'
+
+    warn 'Task aborted'
+    exit
+  end
+
+  def choose_server_log_file
+    listing = server_log_listing
+    file_names = listing.keys
+    default_choice = file_names.index("#{fetch :rails_env}.log") + 1
+    listing.each_value.with_index(1) { |line, choice| info "[#{choice}] #{line}" }
+    info "Pick a file [#{default_choice}]:"
+    input = STDIN.gets.strip
+    choice = input.empty? ? default_choice : Integer(input)
+    raise "Invalid choice: #{input}" unless (1..file_names.size).cover?(choice)
+
+    file_names[choice - 1]
+  end
+
+  def server_log_listing
+    excluded_patterns = ENV['NO_FILTER'] ? [] : %w(delayed skylight)
+    file_lines = capture(:ls, '-lhtr', server_log_dir).lines(chomp: true).select { |line| line.start_with?('-') }
+    file_lines.to_h { |line| [line.split.last, line] }.reject do |file_name, _|
+      excluded_patterns.any? { |pattern| file_name.include?(pattern) }
+    end
+  end
+
+  def server_log_dir
+    shared_path.join('log')
+  end
+
   def updated_default_gems
     current_ruby_default_gems.select do |gem_name|
       find_gem_version(path: prev_release_path, gem_name: gem_name) != find_gem_version(path: release_path, gem_name: gem_name)
